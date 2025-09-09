@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hrazhak Scoreboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Doto:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: 
+                linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                url('https://scontent-dfw5-2.xx.fbcdn.net/v/t39.30808-6/481016774_1045889070913191_3837420975141352534_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=127cfc&_nc_ohc=Tu1GNZ7OH4wQ7kNvwG3m24O&_nc_oc=AdlxtAca7yXln_V8tzMaMfQXpr5Mw2bIbij8RuePAC8g1QlyfgnSJPgWXgkondymzRE&_nc_zt=23&_nc_ht=scontent-dfw5-2.xx&_nc_gid=d7IWvcZDlFjms-sQ7vmkpg&oh=00_AfZU408LoofTBnwGKBR-HpR7WoqW3GQ-mOo2SAmy0SJoLA&oe=68C68BF5') center/cover;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            backdrop-filter: blur(8px);
+            z-index: -1;
+        }
+        
+        .scoreboard {
+            background: linear-gradient(to bottom, #3a4452, #2b3441);
+            border: 12px solid #000;
+            padding: 20px 25px 25px;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.9),
+                inset 0 2px 5px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 1100px;
+            position: relative;
+        }
+        
+        /* Subtle dot matrix texture */
+        .scoreboard::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(0deg, 
+                    transparent, 
+                    transparent 2px, 
+                    rgba(0,0,0,0.08) 2px, 
+                    rgba(0,0,0,0.08) 3px);
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .content-wrapper {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* HRAZHAK title - painted on look */
+        .title-section {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px 0;
+        }
+        
+        .main-title {
+            font-family: 'Anton', sans-serif;
+            font-size: 4.5em;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #dddddd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Main layout - more compact */
+        .main-display {
+            display: grid;
+            grid-template-columns: minmax(200px, 1fr) auto minmax(200px, 1fr);
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .team-section {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .team-label {
+            color: #ffffff;
+            font-size: 2.2em;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+        }
+        
+        /* Team logo and name in black LED box */
+        .team-box {
+            background: #000;
+            border: 3px solid #333;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+        }
+        
+        .team-name {
+            font-family: 'Doto', monospace;
+            color: #00ff00;
+            font-size: 0.9em;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            text-shadow: 0 0 6px #00ff00;
+        }
+        
+        .team-logo {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        /* LED glow effect for logos */
+        .team-logo::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(0, 255, 0, 0.2), transparent);
+            animation: pulse-glow 3s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+        
+        .team-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            position: relative;
+            z-index: 1;
+            filter: brightness(1.1) contrast(1.1);
+        }
+        
+        /* Fallback emoji */
+        .logo-fallback {
+            font-size: 3em;
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .team-logo img[src=""] + .logo-fallback,
+        .team-logo img:not([src]) + .logo-fallback {
+            display: block;
+        }
+        
+        /* Score displays - cleaner LED look */
+        .score-container {
+            background: #000;
+            border: 4px solid #fff;
+            padding: 15px 25px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
+            position: relative;
+            min-width: 140px;
+        }
+        
+        .score {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 4em;
+            cursor: pointer;
+            position: relative;
+            letter-spacing: 10px;
+        }
+        
+        /* Ghost segments - more subtle */
+        .score::before {
+            content: '88';
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: rgba(50, 0, 0, 0.3);
+            z-index: 0;
+        }
+        
+        .score-text {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .home .score-text {
+            color: #ff1111;
+            text-shadow: 0 0 8px #ff0000;
+        }
+        
+        .away .score-text {
+            color: #ffff00;
+            text-shadow: 0 0 8px #ffff00;
+        }
+        
+        /* Center section */
+        .center-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .time-container {
+            background: #000;
+            border: 5px solid #fff;
+            padding: 20px 35px;
+            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.9);
+        }
+        
+        .time-display {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 3.5em;
+            color: #00ff00;
+            text-shadow: 0 0 8px #00ff00;
+            cursor: pointer;
+            position: relative;
+            letter-spacing: 8px;
+        }
+        
+        /* Ghost segments for time */
+        .time-display::before {
+            content: '88:88';
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: rgba(0, 50, 0, 0.25);
+            z-index: -1;
+        }
+        
+        .period-container {
+            background: #000;
+            border: 3px solid #fff;
+            padding: 10px 30px;
+            text-align: center;
+        }
+        
+        .period-label {
+            font-family: 'Doto', monospace;
+            color: #ffffff;
+            font-size: 1.1em;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+        
+        .period-value {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 2.5em;
+            color: #00ff00;
+            text-shadow: 0 0 8px #00ff00;
+            cursor: pointer;
+        }
+        
+        /* Stats section - better layout */
+        .stats-section {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 20px;
+            align-items: start;
+            margin-top: 25px;
+        }
+        
+        .team-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            min-width: 200px;
+        }
+        
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #333;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-family: 'Doto', monospace;
+            color: #999;
+            font-size: 0.7em;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        
+        .stat-value-container {
+            background: #000;
+            border: 1px solid #555;
+            padding: 5px;
+        }
+        
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 1.8em;
+            color: #ff9900;
+            text-shadow: 0 0 6px #ff9900;
+            cursor: pointer;
+        }
+        
+        /* Idol section - BLACK BACKGROUND with vertical layout */
+        .idol-section {
+            text-align: center;
+            padding: 20px;
+            background: #000;
+            border: 4px solid #444;
+        }
+        
+        .idol-title {
+            font-family: 'Doto', monospace;
+            color: #ffffff;
+            font-size: 1.2em;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+        
+        .idol-status {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+        }
+        
+        .idol-indicator {
+            background: #000;
+            border: 3px solid #555;
+            padding: 20px 30px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            min-width: 140px;
+        }
+        
+        .idol-text {
+            font-family: 'Doto', monospace;
+            font-weight: 700;
+            font-size: 1.3em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .idol-icon {
+            font-size: 2em;
+        }
+        
+        .idol-indicator.possessed {
+            border-color: #00ff00;
+        }
+        
+        .idol-indicator.possessed .idol-text {
+            color: #00ff00;
+            text-shadow: 0 0 12px #00ff00;
+        }
+        
+        .idol-indicator.opponent {
+            border-color: #ff0000;
+        }
+        
+        .idol-indicator.opponent .idol-text {
+            color: #ff0000;
+            text-shadow: 0 0 12px #ff0000;
+        }
+        
+        .idol-indicator.neutral {
+            border-color: #ffff00;
+        }
+        
+        .idol-indicator.neutral .idol-text {
+            color: #ffff00;
+            text-shadow: 0 0 12px #ffff00;
+        }
+        
+        .reset-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #cc0000;
+            color: #fff;
+            border: 2px solid #000;
+            padding: 10px 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-size: 1em;
+            letter-spacing: 1px;
+            z-index: 100;
+        }
+        
+        .reset-button:hover {
+            background: #ff0000;
+        }
+        
+        /* Subtle flicker */
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            95% { opacity: 0.98; }
+        }
+        
+        .score-text, .time-display, .period-value, .stat-value {
+            animation: flicker 10s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="scoreboard">
+        <button class="reset-button" onclick="resetScoreboard()">RESET</button>
+        
+        <div class="content-wrapper">
+            <div class="title-section">
+                <h1 class="main-title">HRAZHAK</h1>
+            </div>
+            
+            <div class="main-display">
+                <div class="team-section home">
+                    <div class="team-label">HOME</div>
+                    <div class="team-box">
+                        <div class="team-name">MORGRAVE TIGERS</div>
+                        <div class="team-logo">
+                            <img src="https://i.postimg.cc/m2LfwJgL/IMG-4163-1.png" alt="Morgrave Tigers" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <span class="logo-fallback">🐅</span>
+                        </div>
+                    </div>
+                    <div class="score-container">
+                        <div class="score">
+                            <span class="score-text" contenteditable="true">00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="center-section">
+                    <div class="time-container">
+                        <div class="time-display" contenteditable="true">15:00</div>
+                    </div>
+                    <div class="period-container">
+                        <div class="period-label">PERIOD</div>
+                        <div class="period-value" contenteditable="true">1</div>
+                    </div>
+                </div>
+                
+                <div class="team-section away">
+                    <div class="team-label">GUEST</div>
+                    <div class="team-box">
+                        <div class="team-name">WYNARN WYRMS</div>
+                        <div class="team-logo">
+                            <img src="https://content.sportslogos.net/logos/24/6690/full/7145_seattle_dragons-primary-2020.png" alt="Wynarn Wyrms" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <span class="logo-fallback">🐉</span>
+                        </div>
+                    </div>
+                    <div class="score-container">
+                        <div class="score">
+                            <span class="score-text" contenteditable="true">00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-section">
+                <div class="team-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">INJURIES</div>
+                        <div class="stat-value-container">
+                            <div class="stat-value" contenteditable="true">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">STEALS</div>
+                        <div class="stat-value-container">
+                            <div class="stat-value" contenteditable="true">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">BITES/CLAWS</div>
+                        <div class="stat-value-container">
+                            <div class="stat-value" contenteditable="true">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">TIMEOUTS</div>
+                        <div class="stat-value-container">
+                            <div class="stat-value" contenteditable="true">3</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="idol-section">
+                    <div class="idol-title">IDOL STATUS</div>
+                    <div class="idol-status">
+                        <div class="idol-indicator possessed" onclick="cycleIdol(this, 'tigers')" data-team="tigers">
+                            <span class="idol-text">TIGERS</span>
+                            <span class="idol-icon">🏠</span>
+                        </div>
+                        <div class="idol-indicator possessed" onclick="cycleIdol(this, 'wyrms')" data-team="wyrms">
+                            <span class="idol-text">WYRMS</span>
+                            <span class="idol-icon">🏠</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="team-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">INJURIES</div>
+                        <div class="stat-value-container">
+                            <div class="stat-value" contenteditable="true">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">STEALS</div>
+                        <div class="stat-value-container">
+                            <div class="stat-value" contenteditable="true">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">BITES/CLAWS</div>
+                        <div class="stat-value-container">
+                            <div class="stat-value" contenteditable="true">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">TIMEOUTS</div>
+                        <div class="stat-value-container">
+                            <div class="stat-value" contenteditable="true">3</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Format scores with leading zeros
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.score-text').forEach(el => {
+                if (el.textContent.length === 1) {
+                    el.textContent = '0' + el.textContent;
+                }
+            });
+        });
+        
+        // Make contenteditable elements functional
+        document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+            el.addEventListener('blur', function() {
+                if (this.classList.contains('score-text')) {
+                    let value = parseInt(this.textContent) || 0;
+                    this.textContent = value.toString().padStart(2, '0');
+                }
+            });
+            
+            el.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.blur();
+                }
+            });
+            
+            el.addEventListener('input', function() {
+                // Limit numbers
+                if (this.classList.contains('score-text') || this.classList.contains('stat-value')) {
+                    this.textContent = this.textContent.replace(/[^0-9]/g, '');
+                    if (this.textContent.length > 3) {
+                        this.textContent = this.textContent.slice(0, 3);
+                    }
+                }
+            });
+        });
+        
+        // Cycle idol status
+        function cycleIdol(element, team) {
+            const states = ['possessed', 'opponent', 'neutral'];
+            const icons = {
+                'possessed': '🏠',
+                'opponent': '⚔️',
+                'neutral': '◆'
+            };
+            
+            let currentState = states.find(state => element.classList.contains(state)) || 'possessed';
+            let currentIndex = states.indexOf(currentState);
+            let nextIndex = (currentIndex + 1) % states.length;
+            let nextState = states[nextIndex];
+            
+            // Remove all state classes
+            states.forEach(state => element.classList.remove(state));
+            
+            // Add new state class
+            element.classList.add(nextState);
+            
+            // Update text and icon
+            const textElement = element.querySelector('.idol-text');
+            const iconElement = element.querySelector('.idol-icon');
+            
+            iconElement.textContent = icons[nextState];
+            
+            if (nextState === 'possessed') {
+                textElement.textContent = team.toUpperCase();
+            } else if (nextState === 'opponent') {
+                textElement.textContent = 'OPP';
+            } else {
+                textElement.textContent = 'FIELD';
+            }
+        }
+        
+        // Reset scoreboard
+        function resetScoreboard() {
+            if (confirm('Reset all scoreboard values?')) {
+                // Reset scores
+                document.querySelectorAll('.score-text').forEach(el => {
+                    el.textContent = '00';
+                });
+                
+                // Reset time
+                document.querySelector('.time-display').textContent = '15:00';
+                
+                // Reset period
+                document.querySelector('.period-value').textContent = '1';
+                
+                // Reset stats
+                document.querySelectorAll('.stat-value').forEach(el => {
+                    const label = el.closest('.stat-box').querySelector('.stat-label').textContent.toLowerCase();
+                    if (label.includes('timeout')) {
+                        el.textContent = '3';
+                    } else {
+                        el.textContent = '0';
+                    }
+                });
+                
+                // Reset idols
+                document.querySelectorAll('.idol-indicator').forEach(el => {
+                    el.className = 'idol-indicator possessed';
+                    el.querySelector('.idol-text').textContent = el.dataset.team.toUpperCase();
+                    el.querySelector('.idol-icon').textContent = '🏠';
+                });
+            }
+        }
+    </script>
+</body>
+</html>
